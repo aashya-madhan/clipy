@@ -102,13 +102,31 @@ pnpm install --frozen-lockfile
 pnpm tauri:icon
 pnpm setup:native-deps            # macOS: downloads the FFmpeg framework
 pnpm exec tsc --noEmit
-bash scripts/test-rust.sh --locked --lib  # macOS
+bash scripts/test-rust.sh --locked --lib  # macOS only
 node --test scripts/desktop-packaging.test.mjs scripts/speech-permissions.test.mjs
 pnpm tauri:dev                    # run the desktop app
 pnpm tauri:build                  # build the app bundle or installer
 ```
 
-The crates in `desktop/src-tauri/crates/` have their own `cargo test`.
+`scripts/test-rust.sh` only runs on macOS (CI runner: `macos-15`). The three
+local crates are tested separately on macOS (also pass on Linux):
+
+Run these from the `desktop/` folder:
+
+```bash
+(cd src-tauri/crates/clipy-local-edition && cargo test --locked)
+(cd src-tauri/crates/clipy-local-moments && cargo test --locked)
+(cd src-tauri/crates/clipy-local-stt     && cargo test --locked --no-default-features)
+```
+
+`clipy-local-stt` requires `--no-default-features` because its default
+features build the sherpa-onnx on-device engine, which downloads an unchecked
+archive at build time.
+
+**What can I run on Windows?** CI runs `cargo check --locked` from
+`desktop/src-tauri`, not `cargo test`. `pnpm tauri:dev` and `pnpm tauri:build`
+in the build steps compile the Windows Rust application. Running `cargo test`
+for the three crates on Windows is not verified by CI.
 
 ## Plugins
 
