@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "$(uname -s)" != "Darwin" ]; then
+  echo "This script only runs on macOS. See desktop/README.md#test-it for what runs on your OS." >&2
+  exit 1
+fi
+
 DESKTOP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TAURI_DIR="$DESKTOP_DIR/src-tauri"
 

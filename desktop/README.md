@@ -105,21 +105,41 @@ video plays and the spoken audio is present.
 
 ## Test it
 
+**macOS** (CI runner: `macos-15`)
+
 ```bash
 pnpm exec tsc --noEmit
+bash scripts/test-rust.sh --locked --lib
 node --test scripts/desktop-packaging.test.mjs scripts/speech-permissions.test.mjs
-bash scripts/test-rust.sh --locked --lib   # macOS: finds the FFmpeg framework for you
 ```
 
-The Bash Rust helper is macOS-only. The Windows Rust-test environment and
-platform test matrix are tracked separately; `pnpm tauri:dev` and
-`pnpm tauri:build` in the build steps compile the Windows Rust application for
-this guide.
+`scripts/test-rust.sh` only runs on macOS. If the FFmpeg framework directory
+is missing it runs `pnpm run setup:native-deps`, then sets
+`DYLD_FALLBACK_LIBRARY_PATH` before calling `cargo test`.
 
 `src-tauri/crates/clipy-local-moments` (moment selection),
 `src-tauri/crates/clipy-local-stt` (transcription) and
 `src-tauri/crates/clipy-local-edition` are separate crates with their own
-`cargo test`.
+`cargo test`. CI runs them individually on macOS (also pass on Linux):
+
+Run these from the `desktop/` folder:
+
+```bash
+(cd src-tauri/crates/clipy-local-edition && cargo test --locked)
+(cd src-tauri/crates/clipy-local-moments && cargo test --locked)
+(cd src-tauri/crates/clipy-local-stt     && cargo test --locked --no-default-features)
+```
+
+`clipy-local-stt` requires `--no-default-features` because its default
+features build the sherpa-onnx on-device engine, which downloads an unchecked
+archive at build time.
+
+**What can I run on Windows?**
+
+CI runs `cargo check --locked` from `desktop/src-tauri`, not `cargo test`.
+`pnpm tauri:dev` and `pnpm tauri:build` in the build steps compile the Windows
+Rust application. Running `cargo test` for the three crates on Windows is not
+verified by CI.
 
 ## Drive it from an agent
 
